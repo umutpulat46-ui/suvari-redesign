@@ -15,6 +15,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
+import { SuvariLogo } from '@/components/brand/SuvariLogo';
 
 const NAV_LINKS = [
   { label: 'Koleksiyon', href: '/koleksiyon', hasMega: true },
@@ -27,7 +28,6 @@ const NAV_LINKS = [
 
 export function Header() {
   const pathname = usePathname();
-  const isHome = pathname === '/';
   const [scrolled, setScrolled] = useState(false);
   const [menuState, setMenuState] = useState({
     path: pathname,
@@ -65,13 +65,11 @@ export function Header() {
   } = useStore();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  const isTransparent = isHome && !scrolled && !megaOpen && !mobileMenuOpen;
 
   return (
     <header className="sticky top-0 z-40 w-full">
@@ -97,66 +95,60 @@ export function Header() {
         </div>
       </div>
 
-      {/* Main Navigation Bar */}
+      {/* Main Navigation Bar — Non-overlapping 3-Zone Flex Architecture */}
       <div
         onMouseLeave={() => setMegaOpen(false)}
-        className={`relative transition-colors duration-300 ${
-          isTransparent
-            ? 'bg-gradient-to-b from-[#141311]/75 via-[#141311]/45 to-transparent text-[#F7F5F0]'
-            : 'bg-[#F7F5F0]/95 backdrop-blur-md text-[#141311] border-b border-[#E4E0D6]'
+        className={`relative border-b border-[#E4E0D6] bg-[#F7F5F0]/95 text-[#141311] backdrop-blur-md transition-shadow duration-300 ${
+          scrolled ? 'shadow-sm' : ''
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 sm:px-8 md:h-20">
-          {/* Mobile Menu Trigger */}
-          <div className="flex items-center gap-3 lg:hidden">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8 md:h-20">
+          {/* Left Zone: Mobile Toggle + Brand Logo */}
+          <div className="flex shrink-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Menüyü aç"
-              className="p-1.5 transition-opacity hover:opacity-70"
+              className="p-1.5 text-[#141311] transition-opacity hover:opacity-70 lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
+            <Link href="/" aria-label="Süvari Ana Sayfa" className="shrink-0">
+              <SuvariLogo variant="dark" />
+            </Link>
           </div>
 
-          {/* Left Desktop Navigation */}
-          <nav aria-label="Ana menü" className="hidden lg:flex items-center gap-7">
-            {NAV_LINKS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onMouseEnter={() => setMegaOpen(item.hasMega)}
-                className="text-[12px] uppercase tracking-[0.14em] font-medium transition-opacity hover:opacity-65 whitespace-nowrap"
-              >
-                {item.label}
-              </Link>
-            ))}
+          {/* Center Zone: Desktop Navigation (Never overlaps Logo or Actions) */}
+          <nav
+            aria-label="Ana menü"
+            className="hidden lg:flex flex-1 min-w-0 items-center justify-center gap-5 xl:gap-7"
+          >
+            {NAV_LINKS.map((item) => {
+              const isActive =
+                item.href === pathname ||
+                (item.href !== '/' && pathname.startsWith(item.href.split('?')[0]));
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onMouseEnter={() => setMegaOpen(item.hasMega)}
+                  className={`relative py-1 text-[11px] xl:text-[12px] uppercase tracking-[0.13em] font-medium whitespace-nowrap transition-colors hover:text-[#8C6239] ${
+                    isActive ? 'text-[#8C6239]' : 'text-[#141311]'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
-          {/* Centered Brand Wordmark */}
-          <Link
-            href="/"
-            className="flex flex-col items-center leading-none lg:absolute lg:left-1/2 lg:-translate-x-1/2"
-          >
-            <span className="font-serif text-2xl md:text-[28px] font-semibold tracking-[0.28em] pl-[0.28em]">
-              SÜVARİ
-            </span>
-            <span
-              className={`mt-0.5 text-[9px] uppercase tracking-[0.34em] ${
-                isTransparent ? 'text-[#E4E0D6]/80' : 'text-[#7A756D]'
-              }`}
-            >
-              EST. 1967
-            </span>
-          </Link>
-
-          {/* Right Action Cluster */}
-          <div className="flex items-center gap-3 sm:gap-5">
+          {/* Right Zone: Utility Actions */}
+          <div className="flex shrink-0 items-center gap-3 sm:gap-4">
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Ürün ara"
-              className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] transition-opacity hover:opacity-65"
+              className="flex items-center gap-1.5 p-1 text-[11px] uppercase tracking-[0.14em] text-[#141311] transition-colors hover:text-[#8C6239]"
             >
               <Search className="h-4 w-4" strokeWidth={1.6} />
               <span className="hidden xl:inline">Ara</span>
@@ -166,7 +158,7 @@ export function Header() {
               type="button"
               onClick={() => openSizeAdvisor()}
               aria-label="Terzi Beden Bulucu"
-              className="hidden sm:flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] transition-opacity hover:opacity-65"
+              className="hidden sm:flex items-center gap-1.5 p-1 text-[11px] uppercase tracking-[0.14em] text-[#141311] transition-colors hover:text-[#8C6239]"
             >
               <Ruler className="h-4 w-4" strokeWidth={1.6} />
               <span className="hidden xl:inline">Beden Bul</span>
@@ -175,7 +167,7 @@ export function Header() {
             <Link
               href="/koleksiyon?favoriler=1"
               aria-label="Favorilerim"
-              className="relative p-1 transition-opacity hover:opacity-65"
+              className="relative p-1 text-[#141311] transition-colors hover:text-[#8C6239]"
             >
               <Heart className="h-4 w-4" strokeWidth={1.6} />
               {wishlist.length > 0 && (
@@ -189,24 +181,18 @@ export function Header() {
               type="button"
               onClick={() => setIsCartOpen(true)}
               aria-label="Sepetim"
-              className="relative flex items-center gap-1.5 p-1 text-[11px] uppercase tracking-[0.14em] transition-opacity hover:opacity-65"
+              className="relative flex items-center gap-1.5 p-1 text-[11px] uppercase tracking-[0.14em] text-[#141311] transition-colors hover:text-[#8C6239]"
             >
               <ShoppingBag className="h-4 w-4" strokeWidth={1.6} />
               <span className="hidden md:inline">Sepet</span>
-              <span
-                className={`flex h-5 min-w-[20px] items-center justify-center px-1 text-[10px] font-semibold tabular-nums ${
-                  isTransparent
-                    ? 'bg-[#F7F5F0] text-[#141311]'
-                    : 'bg-[#141311] text-[#F7F5F0]'
-                }`}
-              >
+              <span className="flex h-5 min-w-[20px] items-center justify-center bg-[#141311] px-1 text-[10px] font-semibold text-[#F7F5F0] tabular-nums">
                 {cartCount}
               </span>
             </button>
           </div>
         </div>
 
-        {/* Clean 3-Column Editorial Mega Menu (Replaces 100+ SEO Link Clutter) */}
+        {/* Clean 3-Column Editorial Mega Menu */}
         {megaOpen && (
           <div className="hidden lg:block border-t border-[#E4E0D6] bg-[#F7F5F0] text-[#141311] shadow-lg">
             <div className="mx-auto grid max-w-[1440px] grid-cols-12 gap-8 px-8 py-9">
@@ -230,7 +216,7 @@ export function Header() {
                       onClick={() => setMegaOpen(false)}
                       className="hover:text-[#8C6239] transition-colors"
                     >
-                      Smokin & Damatlık
+                      Smokin &amp; Damatlık
                     </Link>
                   </li>
                   <li>
@@ -248,7 +234,7 @@ export function Header() {
                       onClick={() => setMegaOpen(false)}
                       className="hover:text-[#8C6239] transition-colors"
                     >
-                      Blazer & Tek Ceketler
+                      Blazer &amp; Tek Ceketler
                     </Link>
                   </li>
                   <li>
@@ -257,7 +243,7 @@ export function Header() {
                       onClick={() => setMegaOpen(false)}
                       className="hover:text-[#8C6239] transition-colors"
                     >
-                      Chino & Smart Casual
+                      Chino &amp; Smart Casual
                     </Link>
                   </li>
                   <li>
@@ -266,7 +252,7 @@ export function Header() {
                       onClick={() => setMegaOpen(false)}
                       className="hover:text-[#8C6239] transition-colors"
                     >
-                      Palto & Dış Giyim
+                      Palto &amp; Dış Giyim
                     </Link>
                   </li>
                   <li>
@@ -275,7 +261,7 @@ export function Header() {
                       onClick={() => setMegaOpen(false)}
                       className="hover:text-[#8C6239] transition-colors"
                     >
-                      Ayakkabı & İpek Aksesuar
+                      Ayakkabı &amp; İpek Aksesuar
                     </Link>
                   </li>
                 </ul>
@@ -283,7 +269,7 @@ export function Header() {
 
               <div className="col-span-3 space-y-3">
                 <p className="text-[10px] uppercase tracking-[0.22em] text-[#7A756D]">
-                  Kalıp & Drop Seçimi
+                  Kalıp &amp; Drop Seçimi
                 </p>
                 <ul className="space-y-2.5 text-sm">
                   <li>
@@ -349,7 +335,7 @@ export function Header() {
                       onClick={() => setMegaOpen(false)}
                       className="hover:text-[#8C6239] transition-colors"
                     >
-                      Yönetici & İş Hayatı
+                      Yönetici &amp; İş Hayatı
                     </Link>
                   </li>
                   <li>
@@ -358,7 +344,7 @@ export function Header() {
                       onClick={() => setMegaOpen(false)}
                       className="hover:text-[#8C6239] transition-colors"
                     >
-                      Düğün, Gala & Damatlık
+                      Düğün, Gala &amp; Damatlık
                     </Link>
                   </li>
                   <li>
@@ -445,7 +431,7 @@ export function Header() {
               className="flex w-full items-center justify-center gap-2 border border-[#141311] bg-[#141311] py-3 text-xs uppercase tracking-[0.16em] text-[#F7F5F0]"
             >
               <Ruler className="h-4 w-4" />
-              <span>Terzi Beden & Drop Bulucu</span>
+              <span>Terzi Beden &amp; Drop Bulucu</span>
             </button>
           </div>
         )}

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import { SuvariLogo } from '@/components/brand/SuvariLogo';
 
 export function Footer() {
   return (
@@ -8,14 +9,7 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
           {/* Brand Column */}
           <div className="md:col-span-4 space-y-4">
-            <div>
-              <p className="font-serif text-3xl tracking-[0.28em] text-[#F7F5F0]">
-                SÜVARİ
-              </p>
-              <p className="mt-1 text-[10px] uppercase tracking-[0.28em] text-[#8C6239]">
-                1967&apos;den Beri Modern Erkek Terziliği
-              </p>
-            </div>
+            <SuvariLogo variant="light" />
             <p className="max-w-sm text-sm leading-relaxed text-[#A9A297]">
               Türkiye genelinde 180&apos;den fazla mağaza ve 9 ülkede 500&apos;e yakın
               satış noktasıyla ulaşılabilir lüks ve inovatif erkek giyimi sunuyoruz.
